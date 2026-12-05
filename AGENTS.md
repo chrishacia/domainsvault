@@ -1,3 +1,24 @@
+# Agent instructions
+
+This repo follows the studio External AI Playbook and skills in `chrishacia/studio-deploy`:
+
+- Playbook: https://github.com/chrishacia/studio-deploy/blob/release/0.1.0/docs/EXTERNAL-AI-PLAYBOOK.md
+- Skills: studio-git, studio-release, studio-deploy, studio-new-project, studio-secrets, studio-run-report
+  (https://github.com/chrishacia/studio-deploy/tree/release/0.1.0/agent-skills)
+
+Keep this file and `CLAUDE.md` identical. Do not invent rules; if something is unclear, list it under Questions for Chris.
+
+## This repo
+
+- **Role:** A very basic domain parking and reselling page. Written with Angular, ExpressJS, and MySQL.
+- **Release branch:** `release/agents-2026-12-05`.
+- **Local run:** `npm run start` (package.json).
+- **Deploy target:** No deploy target verified in this repo; confirm with Chris.
+
+<!-- Keep any existing repo-specific rules below this line. -->
+
+## Existing repository instructions
+
 # domainsvault Agent Guidance
 
 ## Identity safety
