@@ -1,65 +1,50 @@
-# Agent instructions
+<!-- studio-agent-file template=app version=1.1.0 generated — do not edit; repo-specific rules go in AGENTS.local.md -->
 
-This repo follows the studio External AI Playbook and skills in `chrishacia/studio-deploy`:
+# Studio agent instructions (app repo)
 
-- Playbook: https://github.com/chrishacia/studio-deploy/blob/release/0.1.0/docs/EXTERNAL-AI-PLAYBOOK.md
-- Skills: studio-git, studio-release, studio-deploy, studio-new-project, studio-secrets, studio-run-report, studio-3d-pipeline, studio-cast
-  (https://github.com/chrishacia/studio-deploy/tree/release/0.1.0/agent-skills)
+You work in Chris Hacia's studio under the `chrishacia` GitHub account. Commit as Christopher Hacia `<git@chrishacia.com>`. Run `gh auth status` before every git action. If anything is unclear, list it under Questions for Chris; do not invent rules.
 
-Keep this file and `CLAUDE.md` identical. Do not invent rules; if something is unclear, list it under Questions for Chris.
+## Where the rules live
+- **Doctrine:** the managed card in `~/.codex/AGENTS.md` and `~/.claude*/CLAUDE.md` (installed by `fleet-sync`). It wins over this file.
+- **Skills:** `chrishacia/studio-deploy` [`agent-skills/INDEX.md`](https://github.com/chrishacia/studio-deploy/blob/release/0.1.0/agent-skills/INDEX.md). Load the ones that match the task; start with `studio-git`, `studio-release` and `studio-run-report`.
+- **Playbook:** [External AI Playbook](https://github.com/chrishacia/studio-deploy/blob/release/0.1.0/docs/EXTERNAL-AI-PLAYBOOK.md).
+- **Lessons:** load `fleet-lessons` (general part, plus the part for this kind of work) before you start and before you report.
 
-## Art, 3D and cast
+## Always-on rules (full text: doctrine card and `studio-run-report`)
+- **Mute every dev and test run.** Browsers with `--mute-audio`, game or player volume 0; close every sound-making process before you report.
+- **Learn from every mistake, same turn.** Fix the skill that owns the work and add a `fleet-lessons` line; never only "noted".
+- **Pre-flight every hand-off and report.** Check what Chris means, attach the files the work depends on, apply matching lessons, then recheck the result against his exact words. No mea-culpa lines.
+- **Cast likeness only from locked art.** Attach the actor's locked `cast-assets` refs to every generation, show each figure beside its ref, flag gaps; never invent faces or names.
+- **Repaint damaged art 1:1** from its original source, pixel-registered; never crop-and-patch.
+- **Connected bots never exceed the connecting user** (MCP, SDK, API): same role, permissions and scope, enforced server-side with a test.
+- **LFS is opt-in per repo,** only when that repo hits the need. Push only LOCKED assets, one batch per set.
+- **Clean up before you report:** worktrees, temp clones, branches you made, scratch files, containers, stray processes. End the report with a one-line cleanup note.
+- **Secrets** never go in chat, issues, PRs, files or logs. Keys go to `~/Desktop/Keys/`.
 
-Load `studio-3d-pipeline` for any 2.5D or 3D work. Load `studio-cast` whenever a character appears. Use `chrishacia/cast-assets` first for the locked base, sheets, bio, rig, models and approved role assets.
+## Work flow
+- **Issues are the brief.** Every change starts from a self-contained issue; search open and closed issues first. PRs list every issue and say `Refs #N`; on merge into `release/*` close them with the PR link and root cause or work done.
+- **Branch off the current `release/*`,** PR into it, self-merge only into `release/*`. Never touch `main`. Never `--no-verify`, hook bypass or force-push. `git pull --ff-only` before you start.
+- **Docs are gospel.** Read the repo's `README.md` and the doc section for the work before you start; update the docs in the same PR.
+- **Hard stops (need Chris's own words):** merges to `main`, prod deploys, DNS, spend or pricier models, new keys, live Stripe, legal or public wording, deleting shared files, prod DB writes.
+- **Report with `studio-run-report`** when you finish.
 
-## This repo
+## Keep this file current
+At session start run `~/dev/_fleet/skills-src/bin/stamp-agent-files --check` in this repo. If it reports an older template version, run it without `--check` in its own small commit on your work branch. Never hand-edit this file: it is overwritten on re-stamp.
 
-- **Role:** A very basic domain parking and reselling page. Written with Angular, ExpressJS, and MySQL.
-- **Release branch:** `release/agents-2026-12-05`.
-- **Local run:** `npm run start` (package.json).
-- **Deploy target:** No deploy target verified in this repo; confirm with Chris.
+## Project guides
+Before any work, read this repo's `AGENTS.local.md` → **Project guides**: the style guide, the UX guide and the docs home for this project (paths live there, often in the sibling `-docs` repo). Read the guide that matches the work before any UI, art, copy or layout change. If a guide is listed as unknown, ask Frigg; do not invent one.
 
-<!-- Keep any existing repo-specific rules below this line. -->
+## App, service and MCP repo rules
+- **`<project>-app` (or the service repo) is the source of truth;** the site repo is separate. Load `studio-deploy` for callers and the VPS hook.
+- **Connected bots never exceed the person who connected them.** Every MCP, SDK or API caps a bot at that user's role, permissions and scope (their data, projects and tenants), and it can never grant or delegate beyond that. Enforce it server-side with an integration test from the first PR.
+- **Tests:** failing test first, root cause not symptom. Fast mocked checks in Actions with a hard timeout; heavy tests (real DBs, migrations, full builds) run in the one-command local run. Evidence before you say done.
+- **Data:** no migrations on shared or prod data without Chris's go and a backup. Pin exact dependency versions and commit lockfiles.
+- **Delivery:** fast first usable screen, hashed bundles, immutable caching, Lighthouse mobile at least 85 for UIs.
+- **Mobile:** any UI is fully usable on a phone browser.
+- **Contact forms** use the one studio method (shared hacia.net Resend key); never a new key.
+- **Roles and permissions** changes ship with their tests and an updated permissions doc.
 
-## Existing repository instructions
+## Precedence
+Doctrine wins on any conflict: doctrine card first, then this file, then `AGENTS.local.md`. List any conflict you find under Questions for Chris; never follow the losing rule.
 
-# domainsvault Agent Guidance
-
-## Identity safety
-
-- Use the `chrishacia` GitHub identity for this repository.
-- Do not use the `ten-cmh` identity for personal-project work.
-
-
-## Authentication and identity security (mandatory)
-
-Authentication, authorization, account linking, session management, credential recovery, and identity-provider changes are security-boundary work. Treat framework defaults as implementation details to verify, not proof that a flow is secure.
-
-### OAuth and OpenID Connect
-
-- Use the authorization-code flow. Public and native clients must use PKCE with `S256`; confidential clients should also use PKCE whenever the provider supports it. Do not add implicit or resource-owner-password grants.
-- Production redirect and callback URIs must be exact, pre-registered HTTPS allowlist entries on the canonical application/API domains. Never derive a security-sensitive origin from an untrusted `Host`, forwarded header, request URL, query value, or arbitrary `returnTo`/callback parameter. Allow only explicit loopback development exceptions and exact approved native-app links.
-- Every authorization transaction must use a cryptographically random, transaction-specific value with at least 128 bits of entropy. `state` must be short-lived, single-use, integrity protected, bound to the initiating browser/session and intended provider, and consumed atomically. OIDC flows must validate a transaction-specific `nonce`. Reject missing, malformed, expired, mismatched, future-dated, or replayed values.
-- Bind callbacks to the intended provider/issuer and defend multi-provider flows against mix-up attacks. Validate issuer, audience, authorized party/client, signature and algorithm, expiration/not-before/issued-at, nonce, and provider subject as applicable.
-- Identify accounts by the stable `(provider, provider subject)` pair. Do not silently create, merge, or link accounts based only on an email address. Any email used for identity decisions must be explicitly verified by the provider. Linking another login method requires a live authenticated session, recent reauthentication, an explicit user action, and a signed or server-stored single-use linking transaction bound to that user.
-- Callback handlers must fail closed and safely handle denial, malformed responses, provider errors, timeouts, duplicate callbacks, conflicts, and partial database failure. Do not expose authorization codes, tokens, secrets, raw provider payloads, or sensitive exception details in URLs, client errors, analytics, or logs.
-- Native applications must use the system browser and PKCE. Prefer claimed HTTPS universal/app links; if a custom scheme is necessary, validate the exact scheme, host, path, platform, and initiating state. Exchange browser results only through short-lived, hashed, single-use codes.
-- Store provider access or refresh tokens only when a documented feature requires them. Encrypt required provider tokens at rest, restrict scopes to the minimum, and support revocation/rotation.
-
-### Sessions, tokens, passwords, and recovery
-
-- Rotate the application session after login, reauthentication, account linking, recovery, and privilege changes. Browser credentials belong in `HttpOnly`, `Secure`, appropriately scoped `SameSite` cookies; do not put bearer or refresh tokens in URLs, `localStorage`, or `sessionStorage`. Native credentials belong in platform secure storage.
-- Use short-lived access credentials. Store opaque session/refresh secrets as hashes, rotate refresh credentials atomically, detect reuse, and revoke the affected token family on replay. Logout-all, password reset, account disablement, and privilege-sensitive events must revoke applicable sessions.
-- JWT verification must pin allowed algorithms and validate issuer, audience, lifetime, and a revocable/versioned session or authorization state. Authorization and privileged roles must fail closed when current server-side state cannot be verified; never preserve stale admin claims merely because a database or provider is unavailable.
-- Prefer Argon2id for passwords. If bcrypt is retained, use an approved work factor, enforce its 72-byte UTF-8 input limit, support transparent rehashing, and never invent a custom password scheme. Credential failures must use generic external responses and a dummy-hash path to reduce enumeration/timing differences.
-- Rate-limit authentication and recovery by both account and trusted client/network signals using a durable shared mechanism when the service can run on multiple instances. Avoid lockout designs that let attackers permanently deny service to a victim.
-- Password/reset/verification/invitation secrets must come from a CSPRNG, contain at least 128 bits of entropy, be stored hashed, expire quickly, be single-use, and be consumed atomically. Successful recovery must revoke existing sessions and notify the account owner.
-- Require phishing-resistant MFA/passkeys or an explicitly documented compensating control for privileged or administrative access.
-
-### Required verification
-
-- Auth changes require a threat-model note plus focused tests for: exact redirect allowlists; untrusted host/forwarded headers; open redirects; missing/mismatched/expired/replayed state; PKCE downgrade; wrong provider/issuer/audience; invalid or unverified email claims; account-link confusion; callback failure and retry; refresh replay/concurrency; session fixation/revocation; disabled users; CSRF; enumeration/timing; and rate-limit behavior.
-- Validate production auth topology at startup or deployment, including canonical origins, HTTPS, proxy trust, cookie flags, provider callback registrations, secret presence/strength, and disabled test/development bypasses.
-- Do not weaken these controls, add a new provider, or change identity-merge semantics without explicit security review, regression tests, and Chris's approval.
-
-Standards baseline: [OAuth 2.0 Security Best Current Practice (RFC 9700)](https://www.rfc-editor.org/rfc/rfc9700), [PKCE (RFC 7636)](https://www.rfc-editor.org/rfc/rfc7636), [OAuth for Native Apps (RFC 8252)](https://www.rfc-editor.org/rfc/rfc8252), and [OpenID Connect Core](https://openid.net/specs/openid-connect-core-1_0.html).
+Repo-specific rules: read AGENTS.local.md in this repo (owned by this repo, never overwritten).
